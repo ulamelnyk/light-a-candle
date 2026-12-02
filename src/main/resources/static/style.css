@@ -7,6 +7,9 @@
     --accent: #D97724;
     --accent-hover: #BF6317;
     --border: #E2D9C8;
+    --brass-light: #E8D5B0;
+    --brass-mid: #C9AE7E;
+    --brass-dark: #9B7E4E;
 }
 
 * {
@@ -66,18 +69,10 @@ body {
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    height: 230px;
+    height: 235px;
     background: radial-gradient(circle at 50% 42%, rgba(255, 190, 92, 0.28), transparent 70%);
     border-radius: 18px;
-    padding-bottom: 1.4rem;
-}
-
-.preview-holder {
-    width: 74px;
-    height: 10px;
-    background: linear-gradient(180deg, #D5C3A3, #B8A27E);
-    border-radius: 4px 4px 8px 8px;
-    box-shadow: 0 4px 8px rgba(61, 53, 46, 0.15);
+    padding-bottom: 1.5rem;
 }
 
 .candle {
@@ -88,34 +83,51 @@ body {
 }
 
 .flame {
-    width: 16px;
-    height: 28px;
-    background: radial-gradient(ellipse at bottom, #FFF6CC 10%, #FF9E2C 55%, #E85D04 100%);
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    box-shadow: 0 0 20px 5px rgba(255, 158, 44, 0.55);
-    animation: flicker 1.8s infinite alternate ease-in-out;
+    width: 12px;
+    height: 24px;
+    background: radial-gradient(ellipse at bottom, #FFF9DB 10%, #FFA733 55%, #E85D04 100%);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    box-shadow: 0 0 18px 5px rgba(255, 165, 44, 0.65);
+    animation: flicker 1.7s infinite alternate ease-in-out;
     transform-origin: bottom center;
 }
 
 .wick {
     width: 2px;
-    height: 8px;
+    height: 7px;
     background-color: #3D352E;
 }
 
 .wax {
-    width: 44px;
-    height: 112px;
+    position: relative;
+    width: 22px;
+    height: 118px;
     background-color: var(--candle-color, #F4C44E);
-    border-radius: 6px 6px 2px 2px;
-    box-shadow: inset -6px 0 10px rgba(61, 53, 46, 0.12), 0 4px 10px rgba(61, 53, 46, 0.08);
-    transition: background-color 0.3s ease;
+    border-radius: 4px 4px 1px 1px;
+    box-shadow: inset -4px 0 7px rgba(61, 53, 46, 0.16), 0 3px 8px rgba(61, 53, 46, 0.1);
+    transition: background-color 0.3s ease, height 0.5s ease;
+}
+
+.wax::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 3px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 3px;
+}
+
+.preview-socket {
+    width: 52px;
+    height: 12px;
 }
 
 @keyframes flicker {
     0%   { transform: scale(1) rotate(-1.5deg); opacity: 0.95; }
-    50%  { transform: scale(1.04, 0.96) rotate(1deg); opacity: 1; }
-    100% { transform: scale(0.97, 1.03) rotate(-0.5deg); opacity: 0.92; }
+    50%  { transform: scale(1.05, 0.95) rotate(1.2deg); opacity: 1; }
+    100% { transform: scale(0.96, 1.04) rotate(-0.8deg); opacity: 0.92; }
 }
 
 .candle-form {
@@ -305,6 +317,7 @@ input:focus, textarea:focus {
     background-color: var(--accent-hover);
 }
 
+/* MULTI-TIERED BRASS CANDELABRA (KANUN) */
 .sanctuary-header {
     display: flex;
     justify-content: space-between;
@@ -322,110 +335,175 @@ input:focus, textarea:focus {
     font-size: 0.92rem;
 }
 
-.altar-container {
+.candelabra-frame {
     position: relative;
-    background: linear-gradient(180deg, #F6F0E4 0%, #ECE2D0 100%);
-    border: 1px solid var(--border);
-    border-radius: 28px;
-    padding: 3.5rem 2rem 0;
-    overflow: hidden;
-    box-shadow: inset 0 2px 16px rgba(255, 224, 166, 0.45), 0 12px 30px rgba(61, 53, 46, 0.05);
+    background: radial-gradient(ellipse at 50% 25%, #FAF3E3 0%, #EFE5D1 65%, #E4D6BC 100%);
+    border: 1px solid #DECFA8;
+    border-radius: 140px 140px 28px 28px;
+    padding: 4.5rem 2rem 0;
+    box-shadow: inset 0 4px 24px rgba(255, 214, 138, 0.5), 0 14px 34px rgba(61, 53, 46, 0.06);
 }
 
 .altar-glow {
     position: absolute;
-    top: 10%;
+    top: 15%;
     left: 50%;
     transform: translateX(-50%);
-    width: 80%;
-    height: 160px;
-    background: radial-gradient(ellipse at center, rgba(255, 183, 77, 0.32) 0%, transparent 72%);
+    width: 76%;
+    height: 200px;
+    background: radial-gradient(ellipse at center, rgba(255, 180, 68, 0.36) 0%, transparent 72%);
     pointer-events: none;
 }
 
-.candles-stand {
+.candelabra-tiers {
     position: relative;
     z-index: 2;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 2.2rem 1.8rem;
-    padding-bottom: 2rem;
-    min-height: 200px;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    padding-bottom: 1.8rem;
 }
 
-.candle-spot {
+.tier-row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 2.2rem;
+    padding: 0 2.5rem 0.65rem;
+    border-bottom: 3px solid var(--brass-mid);
+    border-radius: 50% / 14px;
+    background: linear-gradient(180deg, transparent 70%, rgba(201, 174, 126, 0.18) 100%);
+}
+
+.tier-row.tier-back {
+    transform: scale(0.88);
+    margin-bottom: -0.6rem;
+}
+
+.tier-row.tier-mid {
+    transform: scale(0.94);
+    margin-bottom: -0.3rem;
+}
+
+.socket-slot {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 115px;
-    text-align: center;
-    transition: transform 0.25s ease;
+    justify-content: flex-end;
+    width: 44px;
+    height: 126px;
 }
 
-.candle-spot:hover {
-    transform: translateY(-4px);
+/* Brass ring socket (visible both when empty and holding a candle) */
+.brass-socket {
+    width: 34px;
+    height: 10px;
+    background: linear-gradient(90deg, var(--brass-dark), var(--brass-light), var(--brass-dark));
+    border: 1px solid var(--brass-dark);
+    border-radius: 50% / 4px;
+    box-shadow: inset 0 2px 3px rgba(61, 53, 46, 0.35), 0 3px 5px rgba(61, 53, 46, 0.2);
 }
 
-.candle-spot .wax {
-    width: 30px;
-    height: 78px;
-    border-radius: 5px 5px 1px 1px;
+.socket-slot.empty .brass-socket {
+    opacity: 0.78;
 }
 
-.candle-spot .flame {
-    width: 13px;
-    height: 23px;
-    box-shadow: 0 0 18px 5px rgba(255, 166, 48, 0.65);
+.socket-slot.occupied {
+    cursor: pointer;
 }
 
-.mini-holder {
-    width: 46px;
-    height: 6px;
-    background: linear-gradient(180deg, #D8C4A0, #B59D76);
-    border-radius: 3px 3px 6px 6px;
-    margin-bottom: 0.65rem;
-    box-shadow: 0 3px 6px rgba(61, 53, 46, 0.18);
+.socket-slot.occupied .wax {
+    width: 15px;
+    border-radius: 3px 3px 1px 1px;
 }
 
-.candle-author {
-    font-weight: 600;
-    font-size: 0.88rem;
-    color: var(--text-main);
-    line-height: 1.25;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.socket-slot.occupied .flame {
+    width: 11px;
+    height: 21px;
+    box-shadow: 0 0 18px 6px rgba(255, 168, 48, 0.75);
 }
 
-.candle-country {
-    color: var(--text-muted);
-    font-size: 0.76rem;
-    margin-bottom: 0.35rem;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.candle-timer {
-    font-variant-numeric: tabular-nums;
-    font-size: 0.74rem;
-    color: var(--accent-hover);
-    background-color: rgba(255, 253, 249, 0.75);
-    border: 1px solid rgba(217, 119, 36, 0.25);
-    padding: 0.15rem 0.55rem;
+/* Floating parchment tooltip on hover */
+.candle-tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background-color: var(--bg-input);
+    border: 1px solid var(--brass-mid);
     border-radius: 12px;
-    font-weight: 600;
+    padding: 0.55rem 0.85rem;
+    min-width: 145px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(61, 53, 46, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+    z-index: 30;
 }
 
-.altar-base {
-    height: 18px;
+.candle-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -6px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: var(--bg-input) transparent transparent transparent;
+}
+
+.socket-slot.occupied:hover .candle-tooltip,
+.socket-slot.occupied:focus .candle-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.tooltip-author {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.tooltip-country {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+}
+
+.tooltip-timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-hover);
+    background-color: var(--bg-card);
+    padding: 0.1rem 0.45rem;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+/* Brass table rim and pedestal */
+.candelabra-rim {
+    height: 16px;
     margin: 0 -2rem;
-    background: linear-gradient(180deg, #DFD0B8 0%, #CBB898 100%);
-    border-top: 1px solid #D3C1A3;
+    background: linear-gradient(90deg, #B99B69 0%, #E7D2AC 30%, #F2E2C4 50%, #E7D2AC 70%, #B99B69 100%);
+    border-top: 1px solid #F7ECD6;
+    border-bottom: 1px solid #9D7F4F;
+    box-shadow: 0 4px 10px rgba(61, 53, 46, 0.12);
+}
+
+.candelabra-pedestal {
+    height: 22px;
+    margin: 0 -2rem;
+    background: linear-gradient(180deg, #D5C19E 0%, #BEA57A 100%);
+    border-radius: 0 0 26px 26px;
 }
 
 @media (max-width: 680px) {
@@ -433,12 +511,24 @@ input:focus, textarea:focus {
         grid-template-columns: 1fr;
     }
     .preview-box {
-        height: 175px;
+        height: 185px;
     }
-    .candles-stand {
-        gap: 1.6rem 1rem;
+    .candelabra-frame {
+        border-radius: 60px 60px 24px 24px;
+        padding: 3.2rem 1rem 0;
     }
-    .candle-spot {
-        width: 96px;
+    .tier-row {
+        gap: 0.7rem;
+        padding: 0 0.8rem 0.5rem;
+    }
+    .socket-slot {
+        width: 34px;
+    }
+    .brass-socket {
+        width: 28px;
+    }
+    .candelabra-rim,
+    .candelabra-pedestal {
+        margin: 0 -1rem;
     }
 }

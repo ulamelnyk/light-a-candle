@@ -1,5 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
     const API_URL = '/api/candles';
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const SOCKETS_PER_ROW = 7;
+    const MIN_ROWS = 3;
+
     let selectedColor = '#F4C44E';
     let allCountries = [];
     let activeCandles = [];
@@ -111,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(API_URL);
             if (!response.ok) return;
             activeCandles = await response.json();
-            renderWall();
+            renderCandelabra();
         } catch (error) {
             console.error('Failed to load candles:', error);
         }
@@ -125,13 +129,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${hours}:${minutes}:${seconds}`;
     }
 
+    function calculateWaxHeight(remainingMs) {
+        const ratio = Math.max(0.25, Math.min(1, remainingMs / TWENTY_FOUR_HOURS_MS));
+        return Math.round(28 + ratio * 62);
+    }
+
     function escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
     }
 
-    function renderWall() {
+    function renderCandelabra() {
         const now = Date.now();
         activeCandles = activeCandles.filter(c => c.expiresAt > now);
 
@@ -139,38 +148,106 @@ document.addEventListener('DOMContentLoaded', () => {
         const countLabel = document.getElementById('activeCount');
         countLabel.textContent = `${activeCandles.length} ${activeCandles.length === 1 ? 'candle' : 'candles'} burning`;
 
-        grid.innerHTML = activeCandles.map(candle => `
-      <div class="candle-spot" data-expires="${candle.expiresAt}">
-        <div class="candle" style="--candle-color: ${candle.color};">
-          <div class="flame"></div>
-          <div class="wick"></div>
-          <div class="wax"></div>
-        </div>
-        <div class="mini-holder"></div>
-        <div class="candle-author">${escapeHtml(candle.name)}</div>
-        <div class="candle-country">${escapeHtml(candle.country)}</div>
-        <div class="candle-timer">${formatRemaining(candle.expiresAt - now)}</div>
-      </div>
-    `).join('');
+        const totalRows = Math.max(MIN_ROWS, Math.ceil(activeCandles.length / SOCKETS_PER_ROW));
+        const totalSockets = totalRows * SOCKETS_PER_ROW;
+
+        // Place candles starting from center sockets outward for balanced visual composition
+        const slots = new Array(totalSockets).fill(null);
+        const centerOrder = buildCenterOutOrder(totalRows, SOCKETS_PER_ROW);
+
+        activeCandles.forEach((candle, idx) => {
+            if (idx < centerOrder.length) {
+                slots[centerOrder[idx]] = candle;
+            }
+        });
+
+        let html = '';
+        for (let r = 0; r < totalRows; r++) {
+            let tierClass = 'tier-front';
+            if (r === 0 && totalRows >= 3) tierClass = 'tier-back';
+            else if (r < totalRows - 1) tierClass = 'tier-mid';
+
+            html += `<div class="tier-row ${tierClass}">`;
+            for (let c = 0; c < SOCKETS_PER_ROW; c++) {
+                const slotIndex = r * SOCKETS_PER_ROW + c;
+                const candle = slots[slotIndex];
+
+                if (candle) {
+                    const remaining = candle.expiresAt - now;
+                    const waxHeight = calculateWaxHeight(remaining);
+                    html += `
+            <div class="socket-slot occupied" tabindex="0" data-expires="${candle.expiresAt}">
+              <div class="candle-tooltip">
+                <div class="tooltip-author">${escapeHtml(candle.name)}</div>
+                <div class="tooltip-country">${escapeHtml(candle.country)}</div>
+                <div class="tooltip-timer">${formatRemaining(remaining)}</div>
+              </div>
+              <div class="candle" style="--candle-color: ${candle.color};">
+                <div class="flame"></div>
+                <div class="wick"></div>
+                <div class="wax" style="height: ${waxHeight}px;"></div>
+              </div>
+              <div class="brass-socket"></div>
+            </div>
+          `;
+                } else {
+                    html += `
+            <div class="socket-slot empty" title="Available candle holder">
+              <div class="brass-socket"></div>
+            </div>
+          `;
+                }
+            }
+            html += `</div>`;
+        }
+
+        grid.innerHTML = html;
+    }
+
+    function buildCenterOutOrder(rows, cols) {
+        const order = [];
+        const midCol = Math.floor(cols / 2);
+        const colSequence = [midCol];
+        for (let offset = 1; offset <= midCol; offset++) {
+            if (midCol - offset >= 0) colSequence.push(midCol - offset);
+            if (midCol + offset < cols) colSequence.push(midCol + offset);
+        }
+        // Fill middle row first, then front, then back
+        const rowSequence = [];
+        const midRow = Math.floor(rows / 2);
+        rowSequence.push(midRow);
+        for (let r = 0; r < rows; r++) {
+            if (r !== midRow) rowSequence.push(r);
+        }
+
+        for (const r of rowSequence) {
+            for (const c of colSequence) {
+                order.push(r * cols + c);
+            }
+        }
+        return order;
     }
 
     setInterval(() => {
         const now = Date.now();
-        const items = document.querySelectorAll('.candle-spot');
+        const occupiedSlots = document.querySelectorAll('.socket-slot.occupied');
         let hasExpired = false;
 
-        items.forEach(item => {
-            const expires = Number(item.dataset.expires);
+        occupiedSlots.forEach(slot => {
+            const expires = Number(slot.dataset.expires);
             const diff = expires - now;
             if (diff <= 0) {
                 hasExpired = true;
             } else {
-                item.querySelector('.candle-timer').textContent = formatRemaining(diff);
+                const timerEl = slot.querySelector('.tooltip-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatRemaining(diff);
+                }
             }
         });
 
         if (hasExpired) {
-            renderWall();
+            renderCandelabra();
         }
     }, 1000);
 
@@ -199,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const createdCandle = await response.json();
             activeCandles.unshift(createdCandle);
-            renderWall();
+            renderCandelabra();
 
             e.target.reset();
             document.getElementById('countryValue').value = '';
