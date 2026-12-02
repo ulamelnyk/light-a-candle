@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light a Candle — Virtual Sanctuary</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <header class="hero">
+        <h1>Light a Candle</h1>
+        <p class="subtitle">Take a quiet moment. Set your intention, light a candle, and let it shine for 24 hours alongside others around the world.</p>
+    </header>
+
+    <main>
+        <section class="create-card">
+            <div class="preview-box">
+                <div class="candle" id="previewCandle" style="--candle-color: #F4C44E;">
+                    <div class="flame"></div>
+                    <div class="wick"></div>
+                    <div class="wax"></div>
+                </div>
+                <div class="preview-holder"></div>
+            </div>
+
+            <form id="candleForm" class="candle-form" novalidate>
+                <div class="form-group">
+                    <label for="userName">Your Name <span class="optional">(optional)</span></label>
+                    <input type="text" id="userName" placeholder="Anonymous" maxlength="30">
+                </div>
+
+                <div class="form-group">
+                    <label for="intention">Your Intention or Wish <span class="optional">(private — never shown publicly)</span></label>
+                    <textarea id="intention" rows="2" placeholder="Write what is on your heart..." maxlength="250"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Choose Candle Color</label>
+                    <div class="color-picker" id="colorPicker">
+                        <button type="button" class="color-dot active" data-color="#F4C44E" style="background-color: #F4C44E;" title="Warm Beeswax Yellow"></button>
+                        <button type="button" class="color-dot" data-color="#F7F3E8" style="background-color: #F7F3E8;" title="Pure Ivory"></button>
+                        <button type="button" class="color-dot" data-color="#E8A598" style="background-color: #E8A598;" title="Soft Rose"></button>
+                        <button type="button" class="color-dot" data-color="#A3B18A" style="background-color: #A3B18A;" title="Calm Sage"></button>
+                        <button type="button" class="color-dot" data-color="#E08E45" style="background-color: #E08E45;" title="Deep Amber"></button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Country</label>
+                    <div class="custom-select" id="customCountrySelect">
+                        <div class="select-trigger" id="selectTrigger" tabindex="0">
+                            <span id="selectedCountryText" class="placeholder">Select your country...</span>
+                            <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="select-dropdown" id="selectDropdown">
+                            <input type="text" class="country-search" id="countrySearch" placeholder="Type to search country...">
+                            <ul class="country-options" id="countryOptions"></ul>
+                        </div>
+                    </div>
+                    <input type="hidden" id="countryValue">
+                    <small class="error-msg" id="countryError">Please select a country</small>
+                </div>
+
+                <button type="submit" class="btn-light">Light the Candle</button>
+            </form>
+        </section>
+
+        <section class="sanctuary-section" id="sanctuarySection">
+            <div class="sanctuary-header">
+                <h2>Sanctuary Stand</h2>
+                <span class="active-count" id="activeCount">0 candles burning</span>
+            </div>
+
+            <div class="altar-container">
+                <div class="altar-glow"></div>
+                <div class="candles-stand" id="candlesGrid"></div>
+                <div class="altar-base"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
