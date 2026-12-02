@@ -1,7 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const API_URL = '/api/candles';
     let selectedColor = '#F4C44E';
     let allCountries = [];
+    let activeCandles = [];
 
     function initColorPicker() {
         const colorDots = document.querySelectorAll('.color-dot');
@@ -105,25 +106,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function getCandles() {
-        const saved = localStorage.getItem('virtual_candles_v2');
-        if (!saved) {
-            const now = Date.now();
-            const initial = [
-                { id: 1, name: 'Elena', country: 'Poland', color: '#F4C44E', expiresAt: now + 22 * 3600 * 1000 },
-                { id: 2, name: 'Anonymous', country: 'Italy', color: '#F7F3E8', expiresAt: now + 18 * 3600 * 1000 },
-                { id: 3, name: 'Mark', country: 'Canada', color: '#A3B18A', expiresAt: now + 15 * 3600 * 1000 },
-                { id: 4, name: 'Sofia', country: 'Spain', color: '#E8A598', expiresAt: now + 9 * 3600 * 1000 },
-                { id: 5, name: 'Liam', country: 'Ireland', color: '#E08E45', expiresAt: now + 4 * 3600 * 1000 }
-            ];
-            localStorage.setItem('virtual_candles_v2', JSON.stringify(initial));
-            return initial;
+    async function fetchCandles() {
+        try {
+            const response = await fetch(API_URL);
+            if (!response.ok) return;
+            activeCandles = await response.json();
+            renderWall();
+        } catch (error) {
+            console.error('Failed to load candles:', error);
         }
-        return JSON.parse(saved);
-    }
-
-    function saveCandles(candles) {
-        localStorage.setItem('virtual_candles_v2', JSON.stringify(candles));
     }
 
     function formatRemaining(ms) {
@@ -142,8 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderWall() {
         const now = Date.now();
-        const activeCandles = getCandles().filter(c => c.expiresAt > now);
-        saveCandles(activeCandles);
+        activeCandles = activeCandles.filter(c => c.expiresAt > now);
 
         const grid = document.getElementById('candlesGrid');
         const countLabel = document.getElementById('activeCount');
@@ -184,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 1000);
 
-    document.getElementById('candleForm').addEventListener('submit', (e) => {
+    document.getElementById('candleForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const nameInput = document.getElementById('userName').value.trim();
         const country = document.getElementById('countryValue').value;
@@ -194,30 +184,36 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const newCandle = {
-            id: Date.now(),
-            name: nameInput || 'Anonymous',
-            country: country,
-            color: selectedColor,
-            expiresAt: Date.now() + TWENTY_FOUR_HOURS_MS
-        };
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: nameInput,
+                    country: country,
+                    color: selectedColor
+                })
+            });
 
-        const candles = getCandles();
-        candles.unshift(newCandle);
-        saveCandles(candles);
+            if (!response.ok) return;
 
-        renderWall();
+            const createdCandle = await response.json();
+            activeCandles.unshift(createdCandle);
+            renderWall();
 
-        e.target.reset();
-        document.getElementById('countryValue').value = '';
-        const textEl = document.getElementById('selectedCountryText');
-        textEl.textContent = 'Select your country...';
-        textEl.classList.add('placeholder');
+            e.target.reset();
+            document.getElementById('countryValue').value = '';
+            const textEl = document.getElementById('selectedCountryText');
+            textEl.textContent = 'Select your country...';
+            textEl.classList.add('placeholder');
 
-        document.getElementById('sanctuarySection').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('sanctuarySection').scrollIntoView({ behavior: 'smooth' });
+        } catch (error) {
+            console.error('Failed to light candle:', error);
+        }
     });
 
     initColorPicker();
     initCountrySelector();
-    renderWall();
+    fetchCandles();
 });
