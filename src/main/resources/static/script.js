@@ -91,10 +91,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         optionsList.innerHTML = list.map(country => `
-      <li class="country-option ${country === currentVal ? 'selected' : ''}" data-value="${country}">
-        ${country}
-      </li>
-    `).join('');
+            <li class="country-option ${country === currentVal ? 'selected' : ''}" data-value="${country}">
+                ${country}
+            </li>
+        `).join('');
 
         optionsList.querySelectorAll('.country-option[data-value]').forEach(item => {
             item.addEventListener('click', (e) => {
@@ -176,26 +176,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     const remaining = candle.expiresAt - now;
                     const waxHeight = calculateWaxHeight(remaining);
                     html += `
-            <div class="socket-slot occupied" tabindex="0" data-expires="${candle.expiresAt}">
-              <div class="candle-tooltip">
-                <div class="tooltip-author">${escapeHtml(candle.name)}</div>
-                <div class="tooltip-country">${escapeHtml(candle.country)}</div>
-                <div class="tooltip-timer">${formatRemaining(remaining)}</div>
-              </div>
-              <div class="candle" style="--candle-color: ${candle.color};">
-                <div class="flame"></div>
-                <div class="wick"></div>
-                <div class="wax" style="height: ${waxHeight}px;"></div>
-              </div>
-              <div class="brass-socket"></div>
-            </div>
-          `;
+                        <div class="socket-slot occupied" tabindex="0" data-expires="${candle.expiresAt}">
+                            <div class="candle-tooltip">
+                                <div class="tooltip-author">${escapeHtml(candle.name)}</div>
+                                <div class="tooltip-country">${escapeHtml(candle.country)}</div>
+                                <div class="tooltip-timer">${formatRemaining(remaining)}</div>
+                            </div>
+                            <div class="candle" style="--candle-color: ${candle.color};">
+                                <div class="flame"></div>
+                                <div class="wick"></div>
+                                <div class="wax" style="height: ${waxHeight}px;"></div>
+                            </div>
+                            <div class="brass-socket"></div>
+                        </div>
+                    `;
                 } else {
                     html += `
-            <div class="socket-slot empty" title="Available candle holder">
-              <div class="brass-socket"></div>
-            </div>
-          `;
+                        <div class="socket-slot empty" title="Available candle holder">
+                            <div class="brass-socket"></div>
+                        </div>
+                    `;
                 }
             }
             html += `</div>`;
@@ -255,11 +255,16 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const nameInput = document.getElementById('userName').value.trim();
         const country = document.getElementById('countryValue').value;
+        const submitBtn = e.target.querySelector('.btn-light');
 
         if (!country) {
             document.getElementById('countryError').style.display = 'block';
             return;
         }
+
+        submitBtn.disabled = true;
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Lighting...';
 
         try {
             const response = await fetch(API_URL, {
@@ -272,7 +277,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
             });
 
-            if (!response.ok) return;
+            if (!response.ok) {
+                alert('Server error: ' + response.status + '. Please try again in a moment.');
+                return;
+            }
 
             const createdCandle = await response.json();
             activeCandles.unshift(createdCandle);
@@ -287,6 +295,10 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('sanctuarySection').scrollIntoView({ behavior: 'smooth' });
         } catch (error) {
             console.error('Failed to light candle:', error);
+            alert('Error: ' + error.message);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
         }
     });
 
